@@ -20,7 +20,15 @@ import SearchPanel from "./SearchPanel";
 import Sheets from "./Sheets";
 import featuredAirports from "../lib/featured.json";
 import { byId, places, scenes, airlines, featured, money, questions, currencies } from "../lib/data.mjs";
-import { defaults, ymd, updateTravel, prepare, clean, tripKey } from "../lib/search.mjs";
+import {
+  defaults,
+  ymd,
+  updateTravel,
+  prepare,
+  filterAirlines,
+  restoreTrips,
+  tripKey,
+} from "../lib/search.mjs";
 
 function Brand() {
   return (
@@ -245,11 +253,7 @@ function TitleRow({ id, title, action, label }) {
 }
 function Bottom({ view }) {
   const [term, setTerm] = useState("");
-  const carriers = airlines.filter(([code, name]) =>
-    clean(code + " " + name + (code === "PK" ? " Pakistan International Airlines" : ""))
-      .replaceAll(" ", "")
-      .includes(clean(term).replaceAll(" ", "")),
-  );
+  const carriers = filterAirlines(airlines, term);
   return (
     <>
       <section id="airlines" className="wrap section airline-section" aria-labelledby="airline-heading">
@@ -370,11 +374,8 @@ export default function Travel() {
       const data = JSON.parse(localStorage.getItem("roamvia.v1") || "{}");
       if (Array.isArray(data.saved)) setSaved(data.saved.filter((id) => Object.hasOwn(byId, id)));
       if (Array.isArray(data.trips)) {
-        const list = data.trips.filter(
-          (t) =>
-            t.key && t.data && ["Flights", "Hotels"].includes(t.data.mode) && Array.isArray(t.data.ages),
-        );
-        setTrips(list.map((t) => ({ ...t, key: tripKey(t.data) })));
+        const list = restoreTrips(data.trips);
+        setTrips(list);
         if (
           list.some(
             (t) =>

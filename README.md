@@ -11,7 +11,7 @@ Open **Roamvia-Backup.html** (or the local build named **Roamvia-Offline.html**)
 3. Open **Skardu** under Popular destinations. Compare the estimate for one guest with three guests and open **Prepare a quote request**.
 4. Download the request and itinerary as text. You can also choose a recipient in WhatsApp or email. Nothing is sent automatically.
 
-Try **Lahore, Pakistan**, **London UK**, **Dubai DXB** or **اسلام آباد** in either flight field. Select an airport with the arrow keys and Enter, or click a suggestion. The full airport list contains 4,009 entries.
+Try **Lahore, Pakistan**, **London UK**, **Dubai DXB** or **اسلام آباد** in either flight field. Select an airport with the arrow keys and Enter, or click a suggestion. The full airport list contains 4,009 entries. Search by metro code (NYC, LON, PAR, TYO, CHI, WAS, YTO or MIL) and select a specific airport for the route. Airline names and codes can be combined in either order.
 
 The images, fonts, airport directory, calendar, distance calculation and budget tools work locally. Opening an airline, fare provider or messaging service needs internet access. Saved items use local browser storage, which can be restricted for local files and private windows.
 

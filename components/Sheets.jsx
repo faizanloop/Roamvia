@@ -150,7 +150,11 @@ function Explorer({ item, saved, view, onSave, unit, trips, airports, toggleTrip
                           : data.hotel}
                       </strong>
                       <small>
-                        {pretty(data.start)} · {people(data)}
+                        {pretty(data.start)}
+                        {flight && data.oneway ? " · One way" : " – " + pretty(data.end)}
+                      </small>
+                      <small>
+                        {people(data)} · {flight ? data.cabin : plural(data.rooms, "room")}
                       </small>
                     </span>
                   </button>
@@ -331,7 +335,7 @@ function Request({ item }) {
   const intro = t.lines || [
     "Hello, could you send me a quote for " + p.title + " in " + p.city + "?",
     pretty(t.start, true) + " to " + pretty(t.end, true),
-    "Group of " + people(t),
+    "Group of " + people(t) + (t.ages.length ? " (child ages " + t.ages.join(", ") + ")" : ""),
     "Estimated land budget of " + t.estimate + " for the whole group.",
   ];
   const text = [
@@ -492,7 +496,10 @@ function Results({ item, airports, trips, toggleTrip, edit, view }) {
           )}
           <div>
             <small>{flight ? "Passengers" : "Guests"}</small>
-            <strong>{people(data)}</strong>
+            <strong>
+              {people(data)}
+              {data.ages.length > 0 && " (ages " + data.ages.join(", ") + ")"}
+            </strong>
           </div>
           <div>
             <small>{flight ? "Cabin" : "Rooms"}</small>

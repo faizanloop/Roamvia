@@ -14,7 +14,16 @@ import {
   MapPin,
   Building2,
 } from "lucide-react";
-import { toDate, ymd, addDays, pretty, airportsMatching, clean, placeMatches } from "../lib/search.mjs";
+import {
+  toDate,
+  ymd,
+  addDays,
+  pretty,
+  calendarWindow,
+  airportsMatching,
+  clean,
+  placeMatches,
+} from "../lib/search.mjs";
 import { places } from "../lib/data.mjs";
 
 export const Img = ({ id, alt = "", large = false, loading = "lazy", className = "" }) => (
@@ -210,16 +219,23 @@ export function Guests({ s, change, done }) {
     </div>
   );
 }
-export function AirportList({ omit, choose, airports, loading, failed, retry, draft }) {
+export function AirportList({ omit, choose, airports, loading, failed, retry, draft, clearError }) {
   const [term, setTerm] = useState("");
   const matches = airportsMatching(airports, term, omit);
+  const input = useRef(null);
   const [index, highlight] = useState(0);
   const active = Math.min(index, matches.length - 1);
   const ready = !loading || matches[active] === term.trim().toUpperCase();
   useEffect(() => {
     draft.current = term.trim() ? { value: ready ? matches[active] : null } : null;
   }, [term, ready, matches[active]]);
+  function editTerm(value) {
+    setTerm(value);
+    highlight(0);
+    input.current.closest(".place-list").querySelector(".place-results").scrollTop = 0;
+  }
   function navigate(e) {
+    if (e.nativeEvent.isComposing) return;
     if (!matches.length) return;
     if (e.key === "Enter") {
       e.preventDefault();
@@ -250,15 +266,34 @@ export function AirportList({ omit, choose, airports, loading, failed, retry, dr
           aria-autocomplete="list"
           aria-activedescendant={matches.length ? "airport-" + matches[active] : undefined}
           maxLength={90}
-          onChange={(e) => {
-            setTerm(e.target.value);
-            highlight(0);
-            e.target.closest(".place-list").querySelector(".place-results").scrollTop = 0;
-          }}
+          ref={input}
+          onChange={(e) => editTerm(e.target.value)}
           onKeyDown={navigate}
         />
+        {term && (
+          <button
+            type="button"
+            aria-label="Clear airport search"
+            className="icon-btn clear-query"
+            onClick={() => {
+              editTerm("");
+              clearError();
+              input.current.focus();
+            }}
+          >
+            <X size={17} />
+          </button>
+        )}
       </div>
-      <div className="mini-title">{!term ? "Popular airports" : "Matching airports"}</div>
+      <div className="mini-title" role="status">
+        {!term.trim()
+          ? "Popular airports"
+          : loading
+            ? "Loading airports…"
+            : matches.length
+              ? "Matching airports"
+              : "No airports found"}
+      </div>
       {failed && (
         <button className="inline" onClick={retry}>
           Load full airport list
@@ -287,7 +322,11 @@ export function AirportList({ omit, choose, airports, loading, failed, retry, dr
           ))
         ) : (
           <p className="muted">
-            {loading ? "Loading airports…" : "Try a different city or airport code."}
+            {term.trim().toUpperCase() === omit
+              ? "This airport is already on your route. Choose a different one."
+              : loading
+                ? "Checking the full directory…"
+                : "Try another city or airport code."}
           </p>
         )}
       </div>
@@ -319,7 +358,7 @@ export function StayList({ choose, draft }) {
           maxLength={80}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && choice) choose(choice);
+            if (!e.nativeEvent.isComposing && e.key === "Enter" && choice) choose(choice);
           }}
         />
       </div>
@@ -352,9 +391,8 @@ function offset(iso, by) {
   return ymd(d);
 }
 export function Calendar({ s, part, pick }) {
-  const today = ymd(),
-    minimum = part === "end" ? addDays(s.start) : today;
-  const init = first(part === "end" ? minimum : s.start >= minimum ? s.start : minimum);
+  const today = ymd();
+  const { minimum, month: init } = calendarWindow(s, part, today);
   const [month, setMonth] = useState(init);
   const hasEnd = !(s.mode === "Flights" && s.oneway);
   const heading = (day) => toDate(day).toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -363,7 +401,7 @@ export function Calendar({ s, part, pick }) {
       count = toDate(addDays(offset(day, 1), -1)).getDate();
     return (
       <div className="month" key={day}>
-        <b>{heading(day)}</b>
+        <b aria-live="polite">{heading(day)}</b>
         <div className="dates">
           {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((w) => (
             <small key={w}>{w}</small>
@@ -389,6 +427,7 @@ export function Calendar({ s, part, pick }) {
                 }
                 aria-label={pretty(date, true)}
                 aria-pressed={active}
+                aria-current={date === today ? "date" : undefined}
                 onClick={() => pick(date)}
               >
                 {i + 1}

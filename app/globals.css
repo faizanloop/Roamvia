@@ -964,6 +964,11 @@ footer {
 .pop-start {
   right: -92%;
 }
+@media (min-width: 941px) {
+  .single .pop-start {
+    right: 0;
+  }
+}
 .pop-origin,
 .pop-destination,
 .pop-hotel {
@@ -1055,6 +1060,15 @@ footer {
   border: 0;
   background: none;
   padding: 10px 0;
+}
+.textinput .clear-query {
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  background: var(--soft);
+}
+.textinput .clear-query:hover {
+  background: #e9eef3;
 }
 .textinput svg {
   color: var(--muted);
@@ -1321,6 +1335,16 @@ dialog.wide {
   overflow-wrap: anywhere;
   flex: 1;
   justify-content: flex-start;
+}
+.item-content > svg {
+  flex-shrink: 0;
+  color: var(--deep);
+}
+.item-content > span {
+  min-width: 0;
+}
+.item-content small + small {
+  margin-top: 2px;
 }
 .item-content small {
   display: block;
@@ -2050,6 +2074,13 @@ textarea {
   }
   .month:last-child {
     display: none;
+  }
+  .calendar-nav .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .month > b {
+    line-height: 44px;
   }
   .dates button {
     height: 44px;
@@ -2931,6 +2962,7 @@ header.sticky {
     z-index: 66;
   }
   .field-wrap .popover {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     z-index: 67;
   }
   .modes {

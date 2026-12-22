@@ -80,10 +80,14 @@ export default function SearchPanel({
   useEffect(() => {
     if (!open) return;
     const outside = (e) => {
-      if (root.current && !root.current.contains(e.target)) setOpen("");
+      if (root.current && !root.current.contains(e.target)) {
+        setOpen("");
+        setError("");
+      }
     };
     const key = (e) => {
       if (e.key === "Escape") {
+        setError("");
         setOpen("");
         root.current?.querySelector("[aria-expanded=true]")?.focus();
       }
@@ -132,6 +136,7 @@ export default function SearchPanel({
       case "destination":
         return (
           <AirportList
+            clearError={() => setError("")}
             draft={draft}
             omit={s[open === "origin" ? "destination" : "origin"]}
             airports={airports}
@@ -179,7 +184,14 @@ export default function SearchPanel({
         >
           <div className="pop-title">
             <strong>{names[name]}</strong>
-            <button className="icon-btn" aria-label="Close picker" onClick={() => setOpen("")}>
+            <button
+              className="icon-btn"
+              aria-label="Close picker"
+              onClick={() => {
+                setError("");
+                setOpen("");
+              }}
+            >
               <X size={19} />
             </button>
           </div>

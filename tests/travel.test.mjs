@@ -209,3 +209,67 @@ test("saved searches ignore unused form fields while keeping distinct plans", ()
     assert.notEqual(tripKey(s), tripKey({ ...s, ...patch }));
   assert.notEqual(tripKey(hotel), tripKey({ ...hotel, hotel: "Bali" }));
 });
+
+import { calendarWindow, filterAirlines, restoreTrips } from "../lib/search.mjs";
+test("metro codes resolve only to airports in that area", () => {
+  for (const [area, codes] of Object.entries({
+    NYC: ["JFK", "LGA", "EWR"],
+    LON: ["LHR", "LGW", "LCY", "STN", "LTN", "SEN"],
+    PAR: ["CDG", "ORY", "BVA"],
+    TYO: ["HND", "NRT"],
+    WAS: ["DCA", "IAD", "BWI"],
+    YTO: ["YYZ", "YTZ"],
+    MIL: ["MXP", "LIN", "BGY"],
+    CHI: ["ORD", "MDW"],
+  })) {
+    assert.deepEqual(airportsMatching(data, area), codes);
+    assert.deepEqual(airportsMatching(data, area.toLowerCase(), codes[0]), codes.slice(1));
+    assert(airportsMatching(featured, area).every((code) => Object.hasOwn(featured, code)));
+  }
+  assert.deepEqual(airportsMatching(data, "NYC USA JFK"), ["JFK"]);
+  assert.deepEqual(airportsMatching(data, "LON Dubai"), []);
+});
+test("airlines match names and codes in either order", () => {
+  for (const [code, name] of airlines)
+    for (const term of [name, code, name + " " + code, code + " " + name]) {
+      assert.deepEqual(
+        filterAirlines(airlines, term).map((a) => a[0]),
+        [code],
+        term,
+      );
+    }
+  for (const [term, code] of [
+    ["Pakistan Airlines", "PK"],
+    ["Air Blue", "PA"],
+    ["Saudi Arabian Airlines", "SV"],
+  ])
+    assert.equal(filterAirlines(airlines, term)[0]?.[0], code);
+  assert(!filterAirlines(airlines, "###").length);
+});
+test("reopened calendars focus the selected date and respect the minimum", () => {
+  const trip = { ...s, start: "2027-12-31", end: "2028-03-04" };
+  assert.deepEqual(calendarWindow(trip, "start", day), { month: "2027-12-01", minimum: day });
+  for (const mode of ["Flights", "Hotels"])
+    assert.deepEqual(calendarWindow({ ...trip, mode }, "end", day), {
+      month: "2028-03-01",
+      minimum: "2028-01-01",
+    });
+  assert.equal(calendarWindow({ ...trip, end: "" }, "end", day).month, "2028-01-01");
+  assert.equal(calendarWindow(trip, "end", "2029-02-01").minimum, "2029-02-01");
+});
+test("saved searches discard duplicates and invalid rows without losing other journeys", () => {
+  const hotel = { ...s, mode: "Hotels", hotel: "Karachi" };
+  const trips = restoreTrips([
+    null,
+    { data: s },
+    { data: { ...s, hotel: "Different" } },
+    { data: { ...hotel, hotel: null } },
+    { data: { ...s, ages: [55] } },
+    { data: hotel },
+    { data: { ...hotel, rooms: 0 } },
+  ]);
+  assert.deepEqual(
+    trips,
+    [s, hotel].map((data) => ({ data, key: tripKey(data) })),
+  );
+});

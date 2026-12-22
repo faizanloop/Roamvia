@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.sites-runtime/
+.env*
+*.log
+.DS_Store
+portable/

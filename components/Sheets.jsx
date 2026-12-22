@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   MapPin,
   Clock,
@@ -25,6 +25,9 @@ import {
   hotelLink,
   filterPackages,
   clean,
+  placeMatches,
+  stayNights,
+  tripKey,
   ymd,
   addDays,
   pretty,
@@ -60,15 +63,15 @@ function Empty({ title, text, label, action }) {
 function Explorer({ item, saved, view, onSave, unit, trips, airports, toggleTrip }) {
   const packs = item.type === "packages",
     favs = item.type === "saved";
-  const [query, setQuery] = useState(""),
-    [region, setRegion] = useState("All"),
-    [sort, setSort] = useState("Featured"),
-    [reset, setReset] = useState(false);
+  const [query, setQuery] = useState(item.resume?.query ?? ""),
+    [region, setRegion] = useState(item.resume?.region ?? "All"),
+    [sort, setSort] = useState(item.resume?.sort ?? "Featured"),
+    [reset, setReset] = useState(item.resume?.reset ?? false);
   const pool = packs && item.data && !reset ? filterPackages(places, item.data) : places;
   let matches = pool.filter(
     (p) =>
       (!favs || saved.includes(p.id)) &&
-      clean(p.city + " " + p.country + " " + p.title).includes(clean(query)) &&
+      placeMatches(p, query) &&
       (region === "All" ||
         region === p.country ||
         (region === "International" && p.country !== "Pakistan")),
@@ -168,7 +171,10 @@ function Explorer({ item, saved, view, onSave, unit, trips, airports, toggleTrip
       <div className="explore-grid">
         {matches.map((place) => (
           <div key={place.id} className="explore-item">
-            <button className="explore-choice" onClick={() => view({ type: "detail", id: place.id })}>
+            <button
+              className="explore-choice"
+              onClick={() => view({ type: "detail", id: place.id }, { query, region, sort, reset })}
+            >
               <Img id={packs ? place.cover : place.id} />
               <div>
                 <strong>{packs ? place.title : place.city}</strong>
@@ -201,13 +207,21 @@ function Explorer({ item, saved, view, onSave, unit, trips, airports, toggleTrip
   );
 }
 function Detail({ item, saved, onSave, unit, view, s }) {
+  s = item.resume || item.search || s;
   const p = byId[item.id],
     n = p.days.length;
   const [start, setStart] = useState(s.start >= ymd() ? s.start : defaults().start),
     [adults, setAdults] = useState(s.adults);
   const end = start ? addDays(start, n - 1) : "",
     good = start && start >= ymd();
-  const plan = { id: p.id, start, adults, end, estimate: money(p.budget * adults, unit) };
+  const plan = {
+    id: p.id,
+    start,
+    adults,
+    end,
+    ages: s.ages,
+    estimate: money(p.budget * (adults + s.ages.length), unit),
+  };
   const route = updateTravel(s, {
     origin: s.origin === p.code ? "ISB" : s.origin,
     destination: p.code,
@@ -216,7 +230,7 @@ function Detail({ item, saved, onSave, unit, view, s }) {
     start,
     end,
     adults,
-    ages: [],
+    ages: s.ages,
   });
   return (
     <div className="sheet-pad">
@@ -255,7 +269,7 @@ function Detail({ item, saved, onSave, unit, view, s }) {
             onChange={(e) => setStart(e.target.value)}
           />
         </label>
-        <Counter label="Adults" n={adults} set={setAdults} />
+        <Counter label="Adults" n={adults} high={9 - s.ages.length} set={setAdults} />
         {good ? (
           <div className="est-line">
             <span>Estimated total</span>
@@ -267,10 +281,18 @@ function Detail({ item, saved, onSave, unit, view, s }) {
           </p>
         )}
         <p className="micro">
-          Sample land budget for lodging, local transport and sightseeing. Flights, meals, visas and
-          personal expenses are separate.
+          {s.ages.length > 0 &&
+            "Includes " +
+              s.ages.length +
+              (s.ages.length === 1 ? " child" : " children") +
+              " at the same planning rate. "}
+          Estimated lodging, transport and sightseeing. Flights and meals are separate.
         </p>
-        <button className="solid fit" disabled={!good} onClick={() => view({ type: "quote", plan })}>
+        <button
+          className="solid fit"
+          disabled={!good}
+          onClick={() => view({ type: "quote", plan }, route)}
+        >
           <Send size={18} />
           Prepare a quote request
         </button>
@@ -279,7 +301,9 @@ function Detail({ item, saved, onSave, unit, view, s }) {
         <button
           className="outline"
           disabled={!good}
-          onClick={() => view({ type: "results", data: { ...route, mode: "Flights" } })}
+          onClick={() =>
+            view({ type: "results", fromPlan: true, data: { ...route, mode: "Flights" } }, route)
+          }
         >
           <Plane size={17} />
           Find flights
@@ -287,7 +311,9 @@ function Detail({ item, saved, onSave, unit, view, s }) {
         <button
           className="outline"
           disabled={!good}
-          onClick={() => view({ type: "results", data: { ...route, mode: "Hotels" } })}
+          onClick={() =>
+            view({ type: "results", fromPlan: true, data: { ...route, mode: "Hotels" } }, route)
+          }
         >
           <BedDouble size={17} />
           Find hotels
@@ -305,7 +331,7 @@ function Request({ item }) {
   const intro = t.lines || [
     "Hello, could you send me a quote for " + p.title + " in " + p.city + "?",
     pretty(t.start, true) + " to " + pretty(t.end, true),
-    "Group of " + plural(t.adults, "adult"),
+    "Group of " + people(t),
     "Estimated land budget of " + t.estimate + " for the whole group.",
   ];
   const text = [
@@ -405,11 +431,25 @@ function Request({ item }) {
   );
 }
 function Results({ item, airports, trips, toggleTrip, edit, view }) {
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    return () => {
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+    };
+  }, []);
+
   const data = item.data,
     flight = data.mode === "Flights",
-    saved = trips.some((t) => t.key === JSON.stringify(data)),
+    saved = trips.some((t) => t.key === tripKey(data)),
     error = valid(data);
   const links = flight ? flightLinks(data) : [];
+  const matching =
+    !item.fromPlan &&
+    places.find((p) => (flight ? p.code === data.destination : clean(p.city) === clean(data.hotel)));
   const distance = flight ? separation(airports[data.origin], airports[data.destination]) : null;
   function air(key) {
     return (
@@ -436,7 +476,7 @@ function Results({ item, airports, trips, toggleTrip, edit, view }) {
         ) : (
           <h3 className="hotel-name">
             <BedDouble size={24} />
-            {data.hotel}
+            {data.hotel} <small>{plural(stayNights(data), "night")}</small>
           </h3>
         )}
         <div className="ticket-details">
@@ -477,20 +517,35 @@ function Results({ item, airports, trips, toggleTrip, edit, view }) {
         <p className="error">Edit this search to continue. {error}</p>
       ) : (
         <>
-          <h3>{flight ? "Compare live fares" : "Check available stays"}</h3>
+          {matching && (
+            <button
+              className="match-trip"
+              onClick={() => view({ type: "detail", id: matching.id, search: data })}
+            >
+              <Img id={matching.id} />
+              <span>
+                <b>{matching.title}</b>
+                <small>{matching.days.length} days · View itinerary</small>
+              </span>
+              <MapPin size={18} />
+            </button>
+          )}
+          <h3>{!online ? "Offline planning" : flight ? "Compare fares" : "Find available stays"}</h3>
           <p className="muted">
-            See current prices and availability on the provider’s site. Review your dates and travellers
-            there before booking.
+            {online
+              ? "Check live prices and confirm your travel details with the provider."
+              : "Save this search or download a request. Reconnect to check live availability."}
           </p>
           <div className="actions vertical">
-            {flight ? (
-              <>
-                {jump(links[0], "Search KAYAK")}
-                {jump(links[1], "Search Google Flights", "outline")}
-              </>
-            ) : (
-              jump(hotelLink(data, item.unit), "Search Booking.com")
-            )}
+            {online &&
+              (flight ? (
+                <>
+                  {jump(links[0], "Search KAYAK")}
+                  {jump(links[1], "Search Google Flights", "outline")}
+                </>
+              ) : (
+                jump(hotelLink(data, item.unit), "Search Booking.com")
+              ))}
             <button
               className="outline"
               onClick={() => view({ type: "quote", plan: brief(data, airports) })}

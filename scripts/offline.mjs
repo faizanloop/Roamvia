@@ -22,10 +22,10 @@ const uri = async (file, type) =>
 const files = {};
 for (const { image } of scenes) {
   const path = "/images/" + image + "-1600.webp";
-  files[path] = await uri(path, "image/webp");
+  files[path] = await uri(image === "cappadocia" ? path : path.replace("1600", "900"), "image/webp");
 }
 for (const key of new Set(places.flatMap((p) => [p.id, p.cover]))) {
-  files["/images/" + key + "-480.webp"] = await uri("/images/" + key + "-960.webp", "image/webp");
+  files["/images/" + key + "-480.webp"] = await uri("/images/" + key + "-480.webp", "image/webp");
 }
 files["/images/goreme-mobile.webp"] = await uri("/images/goreme-mobile.webp", "image/webp");
 for (const [code] of airlines) {
@@ -57,6 +57,11 @@ const html =
   "\n" +
   license +
   "\n--></body></html>";
+// Local resources only. Users can still open external booking links.
+const isolated = html.replace(
+  "<head>",
+  `<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">`,
+);
 await mkdir("portable", { recursive: true });
-await writeFile("portable/Roamvia-Offline.html", html);
-console.log("Portable edition ready. " + (html.length / 1048576).toFixed(2) + " MiB");
+await writeFile("portable/Roamvia-Offline.html", isolated);
+console.log("Portable edition ready. " + (Buffer.byteLength(isolated) / 1048576).toFixed(2) + " MiB");

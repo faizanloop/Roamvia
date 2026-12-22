@@ -4,12 +4,14 @@ A Next.js App Router travel planner for trips from Pakistan. It includes a separ
 
 ## Show it in a minute
 
-Open **Roamvia-Offline.html** in Chrome or Edge. Use a browser instead of a file preview. The desktop full-screen shortcut is F11.
+Open **Roamvia-Backup.html** (or the local build named **Roamvia-Offline.html**) in Chrome or Edge. Use a browser instead of a file preview. The desktop full-screen shortcut is F11.
 
 1. Pick Islamabad and Dubai. Change the dates and choose **Search flights** to see the airport codes and great-circle distance.
 2. Change the destination or swap the airports. Save the search using the bookmark.
 3. Open **Skardu** under Popular destinations. Compare the estimate for one guest with three guests and open **Prepare a quote request**.
 4. Download the request and itinerary as text. You can also choose a recipient in WhatsApp or email. Nothing is sent automatically.
+
+Try **Lahore, Pakistan**, **London UK**, **Dubai DXB** or **اسلام آباد** in either flight field. Select an airport with the arrow keys and Enter, or click a suggestion. The full airport list contains 4,009 entries.
 
 The images, fonts, airport directory, calendar, distance calculation and budget tools work locally. Opening an airline, fare provider or messaging service needs internet access. Saved items use local browser storage, which can be restricted for local files and private windows.
 
@@ -30,8 +32,8 @@ npm run build
 npm run offline
 ```
 
-- **out/** contains the pre-rendered Next.js site for a web server at the domain root. The Next.js deployment uses responsive WebP files and loads the full airport directory on demand.
-- **portable/Roamvia-Offline.html** combines the same React interface with locally embedded data and images for double-click use.
+- **out/** contains the pre-rendered Next.js site for a web server at the domain root. The Next.js deployment uses responsive WebP files and loads the airport directory shortly after the first render or as soon as you start searching.
+- **portable/Roamvia-Offline.html** combines the same React interface with locally embedded data and images for double-click use. A content security policy blocks network data requests in this edition.
 
 ## Customise the agency
 

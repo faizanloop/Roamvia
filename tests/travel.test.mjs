@@ -117,3 +117,95 @@ test("all images, airports and official airline link entries are present", () =>
   exists("images/goreme-mobile.webp");
   exists("fonts/dm-sans.woff2");
 });
+
+import { tripKey, placeMatches, stayNights } from "../lib/search.mjs";
+test("every listed IATA code ranks first even in lower case", () => {
+  assert.equal(Object.keys(data).length, 4009);
+  for (const code of Object.keys(data))
+    assert.equal(airportsMatching(data, code.toLowerCase())[0], code, code);
+});
+test("compound city, country, synonym and airport queries", () => {
+  for (const [q, code] of Object.entries({
+    "New York JFK": "JFK",
+    "Dubai DXB": "DXB",
+    "Dubai Intl": "DXB",
+    "Lahore, Pakistan": "LHE",
+    "London UK": "LHR",
+    "  london  heathrow ": "LHR",
+    "Istanbul Turkey": "IST",
+    UAE: "DXB",
+    UK: "LHR",
+    Rawalpindi: "ISB",
+    Hunza: "GIL",
+    "Toronto YYZ": "YYZ",
+    "São Paulo GRU": "GRU",
+    "اسلام آباد": "ISB",
+    لاہور: "LHE",
+    کراچی: "KHI",
+  }))
+    assert.equal(airportsMatching(data, q)[0], code, q);
+});
+test("unmatched and duplicate codes cannot default to the wrong airport", () => {
+  for (const q of ["%%", "!!!", "zzzzzqq", "ISB"])
+    assert.deepEqual(airportsMatching(data, q, "ISB"), []);
+  assert.equal(airportsMatching(data, "", "ISB").length, 8);
+  assert.equal(airportsMatching(data, "London UK", "LHR")[0], "LGW");
+});
+test("all destinations searchable by code, city, country and mixed text", () => {
+  for (const p of places)
+    for (const q of [p.city, p.country, p.code, p.city + " " + p.country, p.title])
+      assert(placeMatches(p, q), q);
+  for (const q of ["istanbul turkey", "Dubai UAE", "Skardu KDU", "London UK"])
+    assert.equal(places.filter((p) => placeMatches(p, q)).length, 1, q);
+  assert(!places.some((p) => placeMatches(p, "???")));
+});
+test("all cabin classes, party sizes and trip types produce consistent provider links", () => {
+  for (const cabin of ["Economy", "Premium economy", "Business", "First class"])
+    for (const oneway of [true, false])
+      for (const adults of [1, 3, 7]) {
+        const [a, b] = flightLinks({ ...s, cabin, oneway, adults, ages: [3, 9] }).map((u) => new URL(u));
+        assert.equal(a.pathname.includes(s.end), !oneway);
+        assert(a.pathname.includes(adults + "adult"));
+        assert(a.pathname.endsWith("children3-9"));
+        const q = b.searchParams.get("q");
+        assert(q.includes(cabin) && q.includes(s.start) && q.includes("2 children"));
+        assert.equal(q.includes(s.end), !oneway);
+      }
+});
+test("hotel nights include leap days and cross the year boundary", () => {
+  assert.equal(stayNights({ start: "2028-02-28", end: "2028-03-01" }), 2);
+  assert.equal(stayNights({ start: "2026-12-29", end: "2027-01-02" }), 4);
+  assert.equal(stayNights(s), 7);
+});
+test("invalid calendar dates, occupancy and ages are rejected", () => {
+  for (const patch of [
+    { start: "2027-02-30", end: "2027-03-10" },
+    { end: "2027-02-29" },
+    { mode: "Hotels", rooms: 2 },
+    { mode: "Hotels", rooms: 0 },
+    { adults: 1.5 },
+    { ages: [1] },
+    { ages: [12] },
+    { ages: [3.5] },
+  ])
+    assert(valid({ ...s, ...patch }, day), JSON.stringify(patch));
+});
+test("saved searches ignore unused form fields while keeping distinct plans", () => {
+  const one = { ...s, oneway: true },
+    hotel = { ...s, mode: "Hotels" };
+  assert.equal(tripKey(one), tripKey({ ...one, end: "2027-03-10", hotel: "Skardu", max: 90000 }));
+  assert.equal(
+    tripKey(hotel),
+    tripKey({ ...hotel, hotel: "  DUBAI ", origin: "KHI", cabin: "Business" }),
+  );
+  for (const patch of [
+    { ages: [7] },
+    { adults: 2 },
+    { origin: "KHI" },
+    { destination: "LHE" },
+    { cabin: "Business" },
+    { oneway: true },
+  ])
+    assert.notEqual(tripKey(s), tripKey({ ...s, ...patch }));
+  assert.notEqual(tripKey(hotel), tripKey({ ...hotel, hotel: "Bali" }));
+});

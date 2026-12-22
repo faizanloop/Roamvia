@@ -14,7 +14,7 @@ import {
   MapPin,
   Building2,
 } from "lucide-react";
-import { toDate, ymd, addDays, pretty, airportsMatching, clean } from "../lib/search.mjs";
+import { toDate, ymd, addDays, pretty, airportsMatching, clean, placeMatches } from "../lib/search.mjs";
 import { places } from "../lib/data.mjs";
 
 export const Img = ({ id, alt = "", large = false, loading = "lazy", className = "" }) => (
@@ -210,9 +210,30 @@ export function Guests({ s, change, done }) {
     </div>
   );
 }
-export function AirportList({ omit, choose, airports, loading, failed, retry }) {
+export function AirportList({ omit, choose, airports, loading, failed, retry, draft }) {
   const [term, setTerm] = useState("");
   const matches = airportsMatching(airports, term, omit);
+  const [index, highlight] = useState(0);
+  const active = Math.min(index, matches.length - 1);
+  const ready = !loading || matches[active] === term.trim().toUpperCase();
+  useEffect(() => {
+    draft.current = term.trim() ? { value: ready ? matches[active] : null } : null;
+  }, [term, ready, matches[active]]);
+  function navigate(e) {
+    if (!matches.length) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (ready) choose(matches[active]);
+      return;
+    }
+    if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const n = (active + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length;
+    highlight(n);
+    document
+      .getElementById("airport-" + matches[n])
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
   return (
     <div className="place-list">
       <div className="textinput">
@@ -223,10 +244,18 @@ export function AirportList({ omit, choose, airports, loading, failed, retry }) 
           aria-label="City, country or airport"
           placeholder="City, country or airport"
           value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && matches.length) choose(matches[0]);
+          role="combobox"
+          aria-controls="airport-list"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-activedescendant={matches.length ? "airport-" + matches[active] : undefined}
+          maxLength={90}
+          onChange={(e) => {
+            setTerm(e.target.value);
+            highlight(0);
+            e.target.closest(".place-list").querySelector(".place-results").scrollTop = 0;
           }}
+          onKeyDown={navigate}
         />
       </div>
       <div className="mini-title">{!term ? "Popular airports" : "Matching airports"}</div>
@@ -235,10 +264,17 @@ export function AirportList({ omit, choose, airports, loading, failed, retry }) 
           Load full airport list
         </button>
       )}
-      <div className="place-results">
+      <div className="place-results" id="airport-list" role="listbox" aria-label="Airports">
         {matches.length ? (
-          matches.map((i) => (
-            <button key={i} className="airport-option" onClick={() => choose(i)}>
+          matches.map((i, n) => (
+            <button
+              key={i}
+              id={"airport-" + i}
+              role="option"
+              aria-selected={n === active}
+              className="airport-option"
+              onClick={() => choose(i)}
+            >
               <Plane size={17} />
               <span>
                 <strong>
@@ -258,9 +294,18 @@ export function AirportList({ omit, choose, airports, loading, failed, retry }) 
     </div>
   );
 }
-export function StayList({ choose }) {
+export function StayList({ choose, draft }) {
   const [q, setQ] = useState("");
-  const results = places.filter((p) => clean(p.city + " " + p.country).includes(clean(q)));
+  const results = places.filter((p) => placeMatches(p, q));
+  const best =
+    results.find((p) => clean(p.city) === clean(q) || clean(p.code) === clean(q)) ||
+    (q.trim().length >= 3 && results.length === 1 && clean(results[0].city).startsWith(clean(q))
+      ? results[0]
+      : null);
+  const choice = best?.city || q.trim();
+  useEffect(() => {
+    draft.current = choice ? { value: choice } : null;
+  }, [choice]);
   return (
     <div className="place-list">
       <div className="textinput">
@@ -274,13 +319,13 @@ export function StayList({ choose }) {
           maxLength={80}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && q.trim()) choose(q.trim());
+            if (e.key === "Enter" && choice) choose(choice);
           }}
         />
       </div>
       <div className="mini-title">{q ? "Your destination" : "Popular stays"}</div>
       <div className="place-results">
-        {q.trim() && (
+        {q.trim() && !best && (
           <button className="airport-option" onClick={() => choose(q.trim())}>
             <Building2 size={18} />
             <span>

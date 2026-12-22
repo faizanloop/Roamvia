@@ -2,6 +2,7 @@
 import { asset, cropSet } from "../lib/assets.mjs";
 import { useState, useEffect, useRef } from "react";
 import {
+  Search,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -19,7 +20,7 @@ import SearchPanel from "./SearchPanel";
 import Sheets from "./Sheets";
 import featuredAirports from "../lib/featured.json";
 import { byId, places, scenes, airlines, featured, money, questions, currencies } from "../lib/data.mjs";
-import { defaults, ymd, updateTravel } from "../lib/search.mjs";
+import { defaults, ymd, updateTravel, prepare, clean, tripKey } from "../lib/search.mjs";
 
 function Brand() {
   return (
@@ -169,7 +170,6 @@ function Hero({ view, children }) {
         <div className="cover-content">
           <div className="headline">
             <h1>Where to next?</h1>
-            <p>Find flights, hotels and handpicked holiday packages.</p>
           </div>
           <div className="slide-actions">
             <button
@@ -244,13 +244,38 @@ function TitleRow({ id, title, action, label }) {
   );
 }
 function Bottom({ view }) {
+  const [term, setTerm] = useState("");
+  const carriers = airlines.filter(([code, name]) =>
+    clean(code + " " + name + (code === "PK" ? " Pakistan International Airlines" : ""))
+      .replaceAll(" ", "")
+      .includes(clean(term).replaceAll(" ", "")),
+  );
   return (
     <>
       <section id="airlines" className="wrap section airline-section" aria-labelledby="airline-heading">
-        <h2 id="airline-heading">Explore airlines</h2>
-        <p className="muted">Go straight to an airline’s website for bookings, baggage and check-in.</p>
+        <div className="title-row">
+          <h2 id="airline-heading">Airlines</h2>
+          <label className="textinput airline-filter">
+            <Search size={17} />
+            <input
+              aria-label="Search airlines"
+              type="search"
+              placeholder="Airline or code"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+            />
+          </label>
+        </div>
+        {!carriers.length && (
+          <p role="status">
+            No matching airlines.{" "}
+            <button className="inline" onClick={() => setTerm("")}>
+              Show all
+            </button>
+          </p>
+        )}
         <div className="airlines">
-          {airlines.map(([code, name, url]) => (
+          {carriers.map(([code, name, url]) => (
             <a key={code} href={url} target="_blank" rel="noopener noreferrer">
               <img loading="lazy" src={asset("/logos/" + code + ".png")} alt="" width="46" height="46" />
               <b>{name}</b>
@@ -262,7 +287,6 @@ function Bottom({ view }) {
       <section className="wrap faq section">
         <div>
           <h2>Before you go</h2>
-          <p className="muted">A few answers to help you plan.</p>
         </div>
         <div>
           {questions.map(([q, a]) => (
@@ -292,9 +316,7 @@ function Bottom({ view }) {
           </div>
           <div className="footer-bottom">
             <span>© 2026 Roamvia</span>
-            <span>
-              Travel planning only. Reservations and payments are handled by external providers.
-            </span>
+            <span>Bookings and payments take place on provider sites.</span>
           </div>
         </div>
       </footer>
@@ -313,18 +335,20 @@ export default function Travel() {
   const [stack, setStack] = useState([]),
     [open, setOpen] = useState(""),
     [toast, setToast] = useState("");
-  const timer = useRef(null);
+  const timer = useRef(null),
+    inFlight = useRef(false);
   function notify(message) {
     clearTimeout(timer.current);
     setToast(message);
     timer.current = setTimeout(() => setToast(""), 2300);
   }
   function loadAirports() {
-    if (airports !== featuredAirports || loading) return;
+    if (airports !== featuredAirports || loading || inFlight.current) return;
     if (window.ROAMVIA_AIRPORTS) {
       setAirports(window.ROAMVIA_AIRPORTS);
       return;
     }
+    inFlight.current = true;
     setLoading(true);
     setFailed(false);
     fetch("/airports.json")
@@ -334,10 +358,14 @@ export default function Travel() {
       })
       .then((a) => setAirports(a))
       .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        inFlight.current = false;
+        setLoading(false);
+      });
   }
   useEffect(() => {
     setS(defaults());
+    const wait = setTimeout(loadAirports, 450);
     try {
       const data = JSON.parse(localStorage.getItem("roamvia.v1") || "{}");
       if (Array.isArray(data.saved)) setSaved(data.saved.filter((id) => Object.hasOwn(byId, id)));
@@ -346,7 +374,7 @@ export default function Travel() {
           (t) =>
             t.key && t.data && ["Flights", "Hotels"].includes(t.data.mode) && Array.isArray(t.data.ages),
         );
-        setTrips(list);
+        setTrips(list.map((t) => ({ ...t, key: tripKey(t.data) })));
         if (
           list.some(
             (t) =>
@@ -359,7 +387,10 @@ export default function Travel() {
       if (Object.hasOwn(currencies, data.unit)) setUnit(data.unit);
     } catch {}
     setHydrated(true);
-    return () => clearTimeout(timer.current);
+    return () => {
+      clearTimeout(timer.current);
+      clearTimeout(wait);
+    };
   }, []);
   useEffect(() => {
     if (hydrated)
@@ -369,10 +400,18 @@ export default function Travel() {
         if (saved.length || trips.length) notify("Saved for this visit only");
       }
   }, [saved, trips, unit, hydrated]);
-  function view(item) {
+  useEffect(() => {
+    if (airports !== featuredAirports) prepare(airports);
+  }, [airports]);
+  function view(item, resume) {
     setOpen("");
     setToast("");
-    setStack((st) => [...st, item]);
+    setStack((st) => {
+      const previous = st.at(-1);
+      if (!previous) return [item];
+      const parent = resume ? { ...previous, resume } : previous;
+      return [...st.slice(0, -1), parent, item];
+    });
   }
   function back() {
     setStack((st) => st.slice(0, -1));
@@ -386,7 +425,7 @@ export default function Travel() {
     notify(byId[id].city + (isSaved ? " removed" : " saved"));
   }
   function toggleTrip(data) {
-    const key = JSON.stringify(data);
+    const key = tripKey(data);
     const nowSaved = trips.some((t) => t.key === key);
     setTrips((arr) => (nowSaved ? arr.filter((t) => t.key !== key) : [{ key, data }, ...arr]));
     notify(nowSaved ? "Search removed" : "Search saved");

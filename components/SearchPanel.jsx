@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Dropdown, List, Guests, AirportList, StayList, Calendar } from "./Widgets";
 import { places, money } from "../lib/data.mjs";
-import { people, pretty, plural, valid } from "../lib/search.mjs";
+import { people, pretty, plural, valid, updateTravel } from "../lib/search.mjs";
 
 const tabs = [
   ["Flights", Plane],
@@ -38,6 +38,29 @@ export default function SearchPanel({
 }) {
   const [error, setError] = useState("");
   const root = useRef(null);
+  const draft = useRef(null);
+  useEffect(() => {
+    draft.current = null;
+  }, [open]);
+  useEffect(() => {
+    if (!open || window.innerWidth <= 760) return;
+    const frame = requestAnimationFrame(() => {
+      const panel = root.current?.querySelector(".popover");
+      if (panel && panel.getBoundingClientRect().bottom > window.innerHeight - 10)
+        panel.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  function commit() {
+    if (!draft.current || !["origin", "destination", "hotel"].includes(open)) return s;
+    if (!draft.current.value) {
+      setError(loading ? "Loading airports…" : "Choose a matching airport before searching.");
+      return null;
+    }
+    const patch = { [open]: draft.current.value };
+    change(patch);
+    return updateTravel(s, patch);
+  }
   const flight = s.mode === "Flights",
     hotel = s.mode === "Hotels",
     pack = s.mode === "Packages";
@@ -76,7 +99,9 @@ export default function SearchPanel({
     setError("");
   }, [s]);
   function toggle(name) {
+    if (name !== open && !commit()) return;
     if (name === "origin" || name === "destination") loadAirports();
+    setError("");
     setOpen(open === name ? "" : name);
   }
   function choose(name, value) {
@@ -107,6 +132,7 @@ export default function SearchPanel({
       case "destination":
         return (
           <AirportList
+            draft={draft}
             omit={s[open === "origin" ? "destination" : "origin"]}
             airports={airports}
             loading={loading}
@@ -119,7 +145,7 @@ export default function SearchPanel({
       case "end":
         return <Calendar part={open} s={s} pick={(v) => choose(open, v)} />;
       case "hotel":
-        return <StayList choose={(v) => choose(open, v)} />;
+        return <StayList draft={draft} choose={(v) => choose(open, v)} />;
       case "region":
         return option("region", [
           "Anywhere",
@@ -139,15 +165,30 @@ export default function SearchPanel({
   const picker = (name) =>
     open === name ? (
       <>
-        <div className="popover-mask" onClick={() => setOpen("")} />
-        <div className={"popover pop-" + name} role="dialog" aria-label={names[name]}>
+        <div
+          className="popover-mask"
+          onClick={() => {
+            if (commit()) setOpen("");
+          }}
+        />
+        <div
+          className={"popover pop-" + name}
+          onInput={() => setError("")}
+          role="dialog"
+          aria-label={names[name]}
+        >
           <div className="pop-title">
             <strong>{names[name]}</strong>
             <button className="icon-btn" aria-label="Close picker" onClick={() => setOpen("")}>
               <X size={19} />
             </button>
           </div>
-          {content()}
+          {content()}{" "}
+          {error && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
         </div>
       </>
     ) : null;
@@ -189,13 +230,15 @@ export default function SearchPanel({
     );
   }
   function go() {
+    const current = commit();
+    if (!current) return;
     setOpen("");
-    const issue = valid(s);
+    const issue = valid(current);
     if (issue) {
       setError(issue);
       return;
     }
-    submit(s);
+    submit(current);
   }
   return (
     <div className="search-panel" id="search" ref={root} aria-label="Travel search" role="search">
@@ -218,7 +261,12 @@ export default function SearchPanel({
         </div>
         <div className="options">
           {flight && menu("trip", s.oneway ? "One way" : "Round trip")}
-          {!pack && menu("travellers", people(s) + (hotel ? " · " + plural(s.rooms, "room") : ""))}
+          {!pack &&
+            menu(
+              "travellers",
+              (s.ages.length ? plural(s.adults + s.ages.length, "traveller") : people(s)) +
+                (hotel ? " · " + plural(s.rooms, "room") : ""),
+            )}
           {flight && menu("cabin", s.cabin)}
           {pack && <span className="micro">Estimates per person in {unit}</span>}
         </div>
@@ -235,7 +283,9 @@ export default function SearchPanel({
               aria-label="Swap airports"
               className="switch icon-btn"
               onClick={() => {
-                change({ origin: s.destination, destination: s.origin });
+                const route = commit();
+                if (!route) return;
+                change({ origin: route.destination, destination: route.origin });
                 setOpen("");
               }}
             >
@@ -274,7 +324,7 @@ export default function SearchPanel({
           Search {s.mode.toLowerCase()}
         </button>
       </div>
-      {error && (
+      {error && !open && (
         <div className="error" role="alert">
           {error}
         </div>

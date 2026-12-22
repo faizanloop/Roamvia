@@ -2655,3 +2655,372 @@ textarea {
     object-position: 50% 10%;
   }
 }
+
+/* Compact search and destination browsing */
+:root {
+  --warm: #eb4c19;
+  --gutter: 18px;
+}
+.scene {
+  animation: none;
+}
+header.sticky {
+  background: #fff;
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 #101b2a12;
+}
+.search-panel {
+  border-radius: 20px;
+  box-shadow:
+    0 8px 28px #1425330e,
+    0 1px 5px #1425330c;
+  border: 1px solid #1122330d;
+}
+.airport-option[aria-selected="true"] {
+  background: #fff1ea;
+  color: #992e0c;
+}
+.airport-option:focus-visible {
+  outline-offset: -3px;
+}
+.popover {
+  scroll-margin: 88px 0 18px;
+}
+.airline-filter {
+  max-width: 250px;
+  border-radius: 28px;
+  min-height: 42px;
+}
+.airline-section .airlines {
+  margin-top: 0;
+}
+.airlines a {
+  border-radius: 13px;
+  border-color: #edf0f2;
+}
+.airlines img {
+  width: 38px;
+  height: 38px;
+}
+.airlines a svg {
+  opacity: 0.64;
+}
+.glass,
+.like {
+  backdrop-filter: none;
+}
+.match-trip {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 15px 2px;
+  border-block: 1px solid var(--border);
+  margin-top: 21px;
+}
+.match-trip span {
+  flex: 1;
+}
+.match-trip img {
+  width: 61px;
+  height: 53px;
+  border-radius: 10px;
+}
+.match-trip small {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.88rem;
+  font-weight: 460;
+  color: var(--muted);
+}
+.match-trip:hover b {
+  color: var(--deep);
+}
+.ticket-details small {
+  color: #e1e8ec;
+}
+.hotel-name small {
+  white-space: nowrap;
+  font-size: 0.88rem;
+  margin-left: auto;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.results .actions.vertical {
+  gap: 8px;
+}
+.results .actions.vertical > * {
+  height: 46px;
+}
+.results > h3 {
+  font-size: 1.18rem;
+  margin-top: 19px;
+}
+.destination,
+.pack-cover {
+  border-radius: 17px;
+}
+@media (min-width: 941px) {
+  :root {
+    --nav: 78px;
+  }
+  .cover-content {
+    height: clamp(342px, 27vw, 456px);
+    padding-top: 53px;
+  }
+  h1,
+  .cover-content h1 {
+    font-size: clamp(4rem, 6vw, 6.1rem);
+    font-weight: 635;
+  }
+  .landscape {
+    height: calc(100% - 78px);
+  }
+  .landscape:has(.scene-0) .scene-0 {
+    object-position: 50% 10%;
+    filter: none;
+  }
+  .landscape:has(.scene-0:not(.waiting)) picture:has(.scene-0):after {
+    backdrop-filter: blur(13px);
+    mask-image:
+      linear-gradient(90deg, #000 47%, transparent 56%),
+      linear-gradient(0deg, transparent 32%, #000 45%, #000 62%, transparent 75%);
+  }
+  .slide-actions {
+    bottom: 20px;
+  }
+  .slide-actions .glass {
+    width: 36px;
+    height: 36px;
+  }
+  .search-panel {
+    padding: 0 24px 22px;
+  }
+  .mode {
+    height: 63px;
+    font-size: 1rem;
+    gap: 8px;
+  }
+  .mode svg {
+    width: 19px;
+    height: 19px;
+  }
+  .chosen-mode:after {
+    height: 2px;
+  }
+  .search-bottom {
+    margin-top: 19px;
+  }
+  .box {
+    height: 72px;
+    border-radius: 12px;
+  }
+  .date-pair .box-icon {
+    display: none;
+  }
+  .box-text {
+    gap: 4px;
+  }
+  .box-value strong {
+    font-weight: 640;
+  }
+  .box-destination .box {
+    padding-left: 26px;
+  }
+  .search-btn {
+    border-radius: 12px;
+  }
+  .popular {
+    margin-top: 44px;
+  }
+  .title-row {
+    margin-bottom: 21px;
+  }
+  h2 {
+    font-size: clamp(1.78rem, 2.4vw, 2.16rem);
+    font-weight: 660;
+  }
+  .title-row .outline {
+    padding-inline: 16px;
+    min-height: 38px;
+  }
+  .dest-tile {
+    aspect-ratio: 1.12;
+  }
+  .packages,
+  .airline-section,
+  .faq {
+    margin-top: 56px;
+  }
+  .airline-section,
+  .faq {
+    padding-top: 46px;
+  }
+  .options .dropdown {
+    font-size: 0.91rem;
+  }
+}
+@media (max-width: 1050px) and (min-width: 941px) {
+  .box-origin .box-icon,
+  .box-destination .box-icon {
+    display: none;
+  }
+  .options {
+    gap: 12px;
+  }
+}
+@media (max-width: 940px) {
+  .cover-content {
+    height: 321px;
+    padding-top: 16px;
+  }
+  .search-panel {
+    border-radius: 16px;
+  }
+  .slide-actions .pin {
+    padding: 9px 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .options {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mode {
+    height: 55px;
+  }
+  .modes {
+    gap: 17px;
+  }
+  .box {
+    border-radius: 11px;
+  }
+  .headline h1 {
+    font-weight: 650;
+  }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .options {
+    justify-content: flex-end;
+    flex: 1;
+    gap: 0 12px;
+  }
+  .options .dropdown {
+    min-height: 31px;
+  }
+  .search-top {
+    gap: 6px;
+  }
+  .modes {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .options {
+    gap: 0 13px;
+    min-height: 48px;
+    height: auto;
+    overflow: visible;
+    padding: 5px 0;
+  }
+  .options .dropdown {
+    min-height: 36px;
+  }
+  .popover-mask {
+    z-index: 66;
+  }
+  .field-wrap .popover {
+    z-index: 67;
+  }
+  .modes {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .switch {
+    z-index: 5;
+  }
+}
+@media (max-width: 570px) {
+  .cover-content {
+    height: 263px;
+  }
+  .headline h1,
+  .cover-content h1 {
+    font-size: clamp(2rem, 9.4vw, 3.15rem);
+  }
+  .landscape {
+    height: calc(100% - 235px);
+  }
+  .hero .scene-0 {
+    object-position: 29% 50%;
+  }
+  .box .box-icon {
+    display: none;
+  }
+  .box .label {
+    padding: 0;
+  }
+  .box {
+    height: 65px;
+  }
+  .box-text {
+    gap: 5px;
+  }
+  .search-btn {
+    height: 49px;
+  }
+  .popular {
+    margin-top: 31px;
+  }
+  .airline-filter {
+    width: 52%;
+    min-height: 40px;
+    padding: 0 9px;
+  }
+  .airline-filter input {
+    font-size: 1rem;
+  }
+  .airline-filter input::placeholder {
+    font-size: 0.86rem;
+  }
+  .destination {
+    border-radius: 14px;
+  }
+  .dest-tile {
+    aspect-ratio: 0.87;
+  }
+  .sheet-pad .actions {
+    gap: 8px;
+  }
+  .box-value strong {
+    font-size: 0.922rem;
+  }
+  .caption span {
+    line-height: 1.3;
+  }
+  .airlines img {
+    width: 33px;
+    height: 33px;
+  }
+  .options .dropdown {
+    font-size: 0.844rem;
+  }
+  .options {
+    gap: 0 10px;
+  }
+  .search-panel {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 378px) {
+  .options {
+    gap: 0 6px;
+  }
+  .options .dropdown {
+    font-size: 0.79rem;
+  }
+  .box-value strong {
+    font-size: 0.86rem;
+  }
+}

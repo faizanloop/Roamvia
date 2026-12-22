@@ -1,0 +1,177 @@
+{
+ "ISB": [
+  "Islamabad",
+  "Pakistan",
+  "Islamabad International Airport",
+  33.549,
+  72.8257
+ ],
+ "LHE": [
+  "Lahore",
+  "Pakistan",
+  "Allama Iqbal International Airport",
+  31.5216,
+  74.4036
+ ],
+ "KHI": [
+  "Karachi",
+  "Pakistan",
+  "Jinnah International Airport",
+  24.9065,
+  67.1608
+ ],
+ "DXB": [
+  "Dubai",
+  "United Arab Emirates",
+  "Dubai International Airport",
+  25.2498,
+  55.371
+ ],
+ "IST": [
+  "Istanbul",
+  "Türkiye",
+  "İstanbul Airport",
+  41.2749,
+  28.7321
+ ],
+ "JED": [
+  "Jeddah",
+  "Saudi Arabia",
+  "King Abdulaziz International Airport",
+  21.6802,
+  39.1574
+ ],
+ "KDU": [
+  "Skardu",
+  "Pakistan",
+  "Skardu International Airport",
+  35.3387,
+  75.5386
+ ],
+ "DOH": [
+  "Doha",
+  "Qatar",
+  "Hamad International Airport",
+  25.2731,
+  51.6081
+ ],
+ "MLE": [
+  "Malé",
+  "Maldives",
+  "Velana International Airport",
+  4.1918,
+  73.5291
+ ],
+ "AUH": [
+  "Abu Dhabi",
+  "United Arab Emirates",
+  "Zayed International Airport",
+  24.441,
+  54.6492
+ ],
+ "LHR": [
+  "London",
+  "United Kingdom",
+  "London Heathrow Airport",
+  51.4707,
+  -0.4599
+ ],
+ "GIL": [
+  "Gilgit",
+  "Pakistan",
+  "Gilgit Airport",
+  35.9188,
+  74.3336
+ ],
+ "PEW": [
+  "Peshawar",
+  "Pakistan",
+  "Bacha Khan International Airport",
+  33.9939,
+  71.5146
+ ],
+ "SKT": [
+  "Sialkot",
+  "Pakistan",
+  "Sialkot International Airport",
+  32.5359,
+  74.3646
+ ],
+ "MUX": [
+  "Multan",
+  "Pakistan",
+  "Multan International Airport",
+  30.2032,
+  71.4191
+ ],
+ "HKT": [
+  "Phuket",
+  "Thailand",
+  "Phuket International Airport",
+  8.1133,
+  98.3174
+ ],
+ "BKK": [
+  "Bangkok",
+  "Thailand",
+  "Suvarnabhumi Airport",
+  13.6811,
+  100.747
+ ],
+ "DPS": [
+  "Bali",
+  "Indonesia",
+  "Denpasar I Gusti Ngurah Rai International Airport",
+  -8.7484,
+  115.1671
+ ],
+ "NAV": [
+  "Nevşehir",
+  "Türkiye",
+  "Nevşehir Kapadokya Airport",
+  38.7719,
+  34.5345
+ ],
+ "NAP": [
+  "Naples",
+  "Italy",
+  "Naples International Airport",
+  40.886,
+  14.2908
+ ],
+ "NRT": [
+  "Tokyo",
+  "Japan",
+  "Narita International Airport",
+  35.7686,
+  140.3887
+ ],
+ "HND": [
+  "Tokyo",
+  "Japan",
+  "Tokyo Haneda International Airport",
+  35.5497,
+  139.787
+ ],
+ "CDG": [
+  "Paris",
+  "France",
+  "Charles de Gaulle International Airport",
+  49.009,
+  2.5541
+ ],
+ "SIN": [
+  "Singapore",
+  "Singapore",
+  "Singapore Changi Airport",
+  1.3502,
+  103.994
+ ],
+ "ZRH": [
+  "Zurich",
+  "Switzerland",
+  "Zürich Airport",
+  47.4581,
+  8.5481
+ ]
+}

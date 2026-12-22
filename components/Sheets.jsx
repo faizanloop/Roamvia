@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense, lazy } from "react";
 import {
   MapPin,
   Clock,
@@ -15,7 +15,10 @@ import {
   Check,
   X,
   Luggage,
+  Ticket,
+  Globe,
 } from "lucide-react";
+import Tickets from "./Tickets";
 import { Img, Modal, Like, Counter } from "./Widgets";
 import { places, byId, agency, money } from "../lib/data.mjs";
 import {
@@ -38,6 +41,16 @@ import {
   brief,
 } from "../lib/search.mjs";
 
+const RouteMap = lazy(() =>
+  import("./RouteMap.jsx").catch(() => ({
+    default: () => (
+      <p role="alert" className="sheet-pad">
+        The map could not load. You can still use your ticket. Reconnect and refresh, or open the
+        standalone HTML for offline maps.
+      </p>
+    ),
+  })),
+);
 function jump(href, label, kind = "solid") {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={kind}>
@@ -524,6 +537,20 @@ function Results({ item, airports, trips, toggleTrip, edit, view }) {
         <p className="error">Edit this search to continue. {error}</p>
       ) : (
         <>
+          {flight && (
+            <div className="rv-trip-actions">
+              {distance !== null && (
+                <button className="outline" onClick={() => view({ type: "map", data })}>
+                  <Globe size={18} />
+                  Explore route
+                </button>
+              )}
+              <button className="rv-create solid fit" onClick={() => view({ type: "issue", data })}>
+                <Ticket size={20} />
+                Create trip ticket
+              </button>
+            </div>
+          )}
           {matching && (
             <button
               className="match-trip"
@@ -562,7 +589,7 @@ function Results({ item, airports, trips, toggleTrip, edit, view }) {
             </button>
           </div>
           {distance !== null && (
-            <p className="micro route-note">Distance is measured in a straight line between airports.</p>
+            <p className="micro route-note">Distance follows the shortest path over Earth’s surface.</p>
           )}
         </>
       )}
@@ -579,11 +606,28 @@ export default function Sheets(props) {
     detail: byId[item.id]?.city,
     quote: "Request a quote",
     about: "About Roamvia",
+    map: "Route explorer",
+    wallet: "My tickets",
+    issue: item.id ? "Edit ticket" : "Create trip ticket",
+    pass: "Trip ticket",
   };
   const grid = ["explore", "saved", "packages"].includes(item.type);
+  const tickets = ["wallet", "issue", "pass"].includes(item.type);
   return (
-    <Modal title={titles[item.type]} onClose={close} goBack={goBack} wide={grid}>
-      {grid ? (
+    <Modal
+      title={titles[item.type]}
+      onClose={close}
+      goBack={goBack}
+      wide={grid || tickets || item.type === "map"}
+      className={tickets ? "rv-dialog rv-" + item.type : ""}
+    >
+      {item.type === "map" ? (
+        <Suspense fallback={<p className="sheet-pad">Drawing your route…</p>}>
+          <RouteMap {...props} />
+        </Suspense>
+      ) : tickets ? (
+        <Tickets {...props} />
+      ) : grid ? (
         <Explorer {...props} />
       ) : item.type === "detail" ? (
         <Detail {...props} />
@@ -599,15 +643,17 @@ export default function Sheets(props) {
           </p>
           <h3>Prices and reservations</h3>
           <p>
-            Itinerary budgets and currency conversions are examples. Roamvia does not issue tickets, take
-            payments or guarantee inventory. Airlines and booking providers manage their own bookings.
-            Their names and logos identify their sites and do not imply a partnership.
+            Itinerary budgets and currency conversions are examples. Roamvia creates personal trip plans.
+            It does not issue airline tickets, take payments or guarantee inventory. Airlines and booking
+            providers manage their own bookings. Their names and logos identify their sites and do not
+            imply a partnership.
           </p>
           <h3>Your information</h3>
           <p>
-            Saved destinations, searches and currency preferences are stored in this browser. Travel
-            details are shared with an external service when you follow a search link or open a sharing
-            app. Review your message before sending. Avoid including payment or passport information.
+            Saved tickets, nicknames, destinations, searches and currency preferences are stored in this
+            browser. Travel details are shared with an external service when you follow a search link or
+            open a sharing app. Review your message before sending. Avoid including payment or passport
+            information.
           </p>
           <h3>Sources</h3>
           <p>

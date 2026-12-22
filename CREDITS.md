@@ -31,3 +31,10 @@ Original photography from [Unsplash](https://unsplash.com/license), re-encoded l
 - Interface icons from [Lucide](https://lucide.dev).
 - Airline logos from the Kiwi.com airline image library at https://images.kiwi.com/airlines/128x128/{IATA}.png. Airline logos and brand names belong to their respective owners. These outbound links imply no commercial relationship.
 - The trip descriptions and PKR planning budgets are illustrative. No provider has confirmed fares or room rates.
+
+## Ticket wallet and route explorer
+
+- The ticket artwork and schematic cabin layout are original to Roamvia. Seats and airline choices on a trip ticket represent preferences.
+- QR generation uses qrcode-generator. Uploaded QR images are read locally with jsQR.
+- Route maps use the Natural Earth land layer packaged in world-atlas, rendered with topojson-client and d3-geo. Airport markers use the same local OurAirports directory as the search panel. Coastlines are simplified for small screens.
+- See [third-party notices](public/third-party-notices.txt) for bundled dependencies.

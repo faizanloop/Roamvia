@@ -8,6 +8,7 @@ import {
   Menu,
   X,
   Heart,
+  Ticket,
   Globe,
   MapPin,
   Clock,
@@ -18,6 +19,7 @@ import {
 import { Img, Like, Dropdown, List } from "./Widgets";
 import SearchPanel from "./SearchPanel";
 import Sheets from "./Sheets";
+import { walletKey, restoreTickets } from "../lib/tickets.mjs";
 import featuredAirports from "../lib/featured.json";
 import { byId, places, scenes, airlines, featured, money, questions, currencies } from "../lib/data.mjs";
 import {
@@ -47,7 +49,7 @@ const nav = [
   ["Packages", "packages"],
   ["Airlines", "airlines"],
 ];
-function Header({ count, unit, setUnit, view }) {
+function Header({ count, ticketCount, unit, setUnit, view }) {
   const [menu, setMenu] = useState(""),
     [scrolled, setScrolled] = useState(false),
     [active, setActive] = useState("home");
@@ -129,6 +131,18 @@ function Header({ count, unit, setUnit, view }) {
             <Heart size={18} strokeWidth={2.1} />
             <span>Saved</span>
             {count > 0 && <b>{count}</b>}
+          </button>
+          <button
+            className="rv-wallet-link"
+            aria-label={"My tickets, " + ticketCount}
+            onClick={() => {
+              setMenu("");
+              view({ type: "wallet" });
+            }}
+          >
+            <Ticket size={19} />
+            <span>My tickets</span>
+            {ticketCount > 0 && <b>{ticketCount}</b>}
           </button>
           <button
             className="mobile-menu icon-btn"
@@ -336,6 +350,32 @@ export default function Travel() {
     [trips, setTrips] = useState([]),
     [unit, setUnit] = useState("PKR"),
     [hydrated, setHydrated] = useState(false);
+  const [tickets, setTickets] = useState([]);
+  const [storageOk, setStorageOk] = useState(true);
+  function writeTickets(next) {
+    setTickets(next);
+    try {
+      localStorage.setItem(walletKey, JSON.stringify(next));
+      setStorageOk(true);
+    } catch {
+      setStorageOk(false);
+    }
+  }
+  useEffect(() => {
+    try {
+      setTickets(restoreTickets(localStorage.getItem(walletKey)));
+    } catch {
+      setStorageOk(false);
+    }
+    const sync = (e) => {
+      if (e.key === walletKey || e.key === null) setTickets(restoreTickets(e.newValue));
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  function replace(item) {
+    setStack((stack) => (item.type === "wallet" ? [item] : [...stack.slice(0, -1), item]));
+  }
   const [stack, setStack] = useState([]),
     [open, setOpen] = useState(""),
     [toast, setToast] = useState("");
@@ -360,7 +400,10 @@ export default function Travel() {
         if (!res.ok) throw Error("offline");
         return res.json();
       })
-      .then((a) => setAirports(a))
+      .then((a) => {
+        if (!a?.ISB || !a?.DXB) throw Error("Invalid airport list");
+        setAirports(a);
+      })
       .catch(() => setFailed(true))
       .finally(() => {
         inFlight.current = false;
@@ -456,7 +499,13 @@ export default function Travel() {
   const current = stack.at(-1);
   return (
     <>
-      <Header unit={unit} setUnit={setUnit} count={saved.length + trips.length} view={view} />
+      <Header
+        ticketCount={tickets.length}
+        unit={unit}
+        setUnit={setUnit}
+        count={saved.length + trips.length}
+        view={view}
+      />
       <main>
         <Hero view={view}>
           <SearchPanel
@@ -499,6 +548,10 @@ export default function Travel() {
           key={stack.length + "-" + current.type}
           {...{
             item: current,
+            tickets,
+            writeTickets,
+            replace,
+            storageOk,
             view,
             close,
             goBack: stack.length > 1 ? back : null,

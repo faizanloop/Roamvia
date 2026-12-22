@@ -45,6 +45,7 @@ const script =
   bundled.outputFiles[0].text;
 const license = (await readFile("public/fonts/OFL.txt", "utf8")).replaceAll("--", "—");
 const credits = await readFile("CREDITS.md", "utf8");
+const notices = await readFile("public/third-party-notices.txt", "utf8");
 const html =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Roamvia — Flights, hotels & holiday packages</title><link rel="icon" href="' +
   icon +
@@ -56,6 +57,8 @@ const html =
   credits +
   "\n" +
   license +
+  "\n" +
+  notices.replaceAll("--", "—") +
   "\n--></body></html>";
 // Local resources only. Users can still open external booking links.
 const isolated = html.replace(

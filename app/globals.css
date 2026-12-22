@@ -3056,3 +3056,678 @@ header.sticky {
     font-size: 0.86rem;
   }
 }
+
+/* Ticket wallet */
+.head-inner .saved-btn {
+  position: relative;
+  width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid #ffffff6b;
+  color: inherit;
+  background: #ffffff14;
+}
+.head-inner .saved-btn:hover {
+  background: #ffffff36;
+}
+.head-inner .saved-btn span {
+  display: none;
+}
+.head-inner .saved-btn b,
+.rv-wallet-link b {
+  position: absolute;
+  right: -6px;
+  top: -5px;
+  min-width: 17px;
+  background: var(--warm);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 1px 5px;
+  border-radius: 20px;
+}
+.head-inner .utilities {
+  gap: 14px;
+}
+.rv-wallet-link,
+.rv-plain,
+.rv-subhead,
+.rv-row-ticket,
+.rv-row-ticket b,
+.rv-wallet h3,
+.rv-check form,
+.rv-found,
+.rv-row-icon,
+.rv-ref,
+.rv-seat-bar,
+.rv-new,
+.rv-new strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rv-wallet-link {
+  position: relative;
+  justify-content: center;
+  background: white;
+  color: var(--ink);
+  padding: 0 17px;
+  min-height: 43px;
+  white-space: nowrap;
+  font-weight: 680;
+  font-size: 0.95rem;
+  border-radius: 60px;
+}
+.rv-wallet-link:hover {
+  background: #fff2ec;
+}
+.sticky .rv-wallet-link {
+  background: var(--ink);
+  color: white;
+}
+.rv-trip-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.rv-trip-actions button {
+  flex: 1;
+  padding: 0 8px;
+}
+.rv-mapbar,
+.rv-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 25px;
+}
+.rv-mapbar strong {
+  line-height: 1.2;
+  font-size: 1.22rem;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.rv-world {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse, #173853, #061428);
+  overflow: hidden;
+}
+.rv-world svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.rv-zoom {
+  white-space: nowrap;
+  margin-left: auto;
+  background: #071d34cc;
+  color: #fff;
+  border: 1px solid #ffffff61;
+  font-weight: 600;
+  font-size: 0.86rem;
+  border-radius: 24px;
+  padding: 7px 15px;
+}
+.rv-player input {
+  accent-color: #de420b;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  height: 34px;
+}
+.rv-player span {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.94rem;
+  font-weight: 640;
+}
+.rv-player .solid {
+  min-height: 41px;
+  width: 41px;
+  border-radius: 100%;
+  padding: 0;
+  flex-shrink: 0;
+}
+.rv-map > p {
+  padding: 0 25px 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+@media (max-width: 570px) {
+  .rv-mapbar,
+  .rv-player {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .rv-zoom {
+    padding: 9px 11px;
+    font-size: 0.74rem;
+  }
+  .rv-map > p {
+    padding: 0 15px 18px;
+  }
+  .rv-player span {
+    font-size: 0.8rem;
+  }
+  .rv-trip-actions {
+    flex-direction: column-reverse;
+    gap: 7px;
+  }
+}
+.rv-dialog.wide {
+  width: min(960px, 95vw);
+  max-height: 94dvh;
+  border-radius: 25px;
+}
+.rv-dialog.rv-wallet {
+  width: min(670px, 95vw);
+  padding: 0;
+}
+.rv-dialog .modal-top {
+  padding: 15px 23px;
+}
+.rv-dialog::backdrop {
+  background: #06152899;
+  backdrop-filter: blur(6px);
+}
+.rv-dialog .modal-body {
+  background: white;
+}
+.rv-desk {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+}
+.rv-canvas {
+  background: radial-gradient(ellipse at top, #fdf7ef, transparent 71%), #e6eef1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 38px 28px;
+  gap: 24px;
+  min-width: 0;
+}
+.rv-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 424px;
+  filter: drop-shadow(0 15px 14px #1631491f) drop-shadow(0 2px 3px #1631490d);
+}
+.rv-canvas p,
+.rv-dialog .rv-note,
+.rv-seats p {
+  color: #57697b;
+  font-size: 0.8125rem;
+  line-height: 1.48;
+}
+.rv-editor,
+.rv-tools {
+  padding: 22px 30px 25px;
+  min-width: 0;
+}
+.rv-subhead,
+.rv-seat-bar,
+.rv-new,
+.rv-ref {
+  justify-content: space-between;
+}
+.rv-subhead b {
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.rv-change-date {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.rv-change-date label {
+  min-width: 0;
+}
+.rv-change-date input {
+  max-width: 100%;
+  padding-inline: 5px;
+}
+.rv-change-date label,
+.rv-editor > label,
+.rv-seats legend {
+  display: block;
+  font-size: 0.91rem;
+  font-weight: 680;
+  margin-top: 13px;
+}
+.rv-editor input,
+.rv-editor select,
+.rv-check form input {
+  width: 100%;
+  font-size: 1rem;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #cfdae2;
+  background: white;
+  border-radius: 11px;
+  padding: 9px 12px;
+  display: block;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.rv-editor select {
+  cursor: pointer;
+}
+.rv-seats {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  min-width: 0;
+}
+.rv-seats legend {
+  padding: 0;
+}
+.rv-seat-bar {
+  margin: 3px 0 9px;
+  font-size: 0.84rem;
+  color: #556375;
+}
+.rv-seat-bar button,
+.rv-confirm button {
+  font-weight: 680;
+  color: #b32e07;
+  min-height: 28px;
+}
+.rv-cabin {
+  background: #f3f6f9;
+  border: 1px solid #dce4eb;
+  border-radius: 30px 30px 16px 16px;
+  padding: 15px 20px;
+  display: grid;
+  gap: 6px;
+  position: relative;
+}
+.rv-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 0.7fr repeat(3, 1fr);
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  color: #708093;
+  font-size: 0.77rem;
+}
+.rv-row button {
+  height: 32px;
+  border: 1px solid #cad5de;
+  border-bottom: 3px solid #bdcbd8;
+  border-radius: 8px 8px 5px 5px;
+  background: #fff;
+  color: #284258;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rv-row button:hover:not(:disabled) {
+  background: #ffe6d6;
+  border-color: #ffad7a;
+  color: #673017;
+}
+.rv-row button[aria-pressed="true"],
+.rv-row button[aria-pressed="true"]:hover {
+  background: #da440f;
+  border-color: #a5350f;
+  color: white;
+}
+.rv-seats p,
+.rv-note {
+  margin-top: 10px;
+}
+.rv-editor .rv-error {
+  margin-bottom: 9px;
+}
+.rv-tools {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding-block: 32px;
+}
+.rv-tools h3 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.rv-tools p,
+.rv-wallet p,
+.rv-confirm p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rv-tools .rv-ref {
+  align-self: flex-start;
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: #f1f5f8;
+  font:
+    700 0.97rem ui-monospace,
+    monospace;
+  letter-spacing: 1px;
+  margin: 0 0 8px;
+}
+.rv-found,
+.rv-check .rv-found,
+.rv-tools .rv-msg {
+  color: #0a7156;
+  font-size: 0.875rem;
+  font-weight: 640;
+}
+.rv-plain {
+  font-weight: 620;
+  font-size: 0.93rem;
+  min-height: 32px;
+  align-self: flex-start;
+}
+.rv-plain:hover {
+  text-decoration: underline;
+}
+.rv-delete,
+.rv-confirm .rv-delete,
+.rv-check .rv-error,
+.rv-editor .rv-error {
+  color: #ad3016;
+}
+.rv-confirm {
+  padding: 12px 16px;
+  background: #fff5eb;
+  border-radius: 12px;
+}
+.rv-confirm button {
+  color: var(--ink);
+  margin: 5px 16px 0 0;
+}
+.rv-wallet {
+  padding: 22px 26px 26px;
+}
+.rv-new {
+  background: linear-gradient(115deg, #0f263d, #1e5771);
+  padding: 22px 24px;
+  border-radius: 18px;
+  color: white;
+  font-size: 0.91rem;
+}
+.rv-new strong {
+  font-size: 2.1rem;
+  line-height: 1.35;
+  letter-spacing: -0.045em;
+  gap: 15px;
+}
+.rv-new strong svg {
+  transform: rotate(45deg);
+  color: #ff985c;
+}
+.rv-new > div:last-child {
+  text-align: center;
+}
+.rv-new .solid {
+  padding: 0 15px;
+}
+.rv-lightlink {
+  display: inline-block;
+  color: white;
+  margin-top: 9px;
+  font-size: 0.87rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rv-check {
+  margin: 24px 0;
+  border-bottom: 1px solid #e2e8ed;
+  padding-bottom: 22px;
+}
+.rv-wallet h3 {
+  font-size: 1.14rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+.rv-wallet h3 span {
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+.rv-check form {
+  margin-top: 12px;
+}
+.rv-check form button {
+  flex-shrink: 0;
+  padding: 0 13px;
+}
+.rv-check form input {
+  margin: 0;
+  min-height: 46px;
+}
+.rv-check form ~ p,
+.rv-check .rv-found {
+  margin-top: 11px;
+}
+.rv-row-ticket {
+  width: 100%;
+  border-radius: 15px;
+  text-align: left;
+  padding: 14px 16px;
+  margin-top: 10px;
+  gap: 14px;
+  border: 1px solid #dbe2e9;
+  overflow-wrap: anywhere;
+}
+.rv-row-ticket:hover {
+  background: #f6f9fb;
+}
+.rv-row-ticket b {
+  font-size: 1.11rem;
+  gap: 7px;
+}
+.rv-row-ticket small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.845rem;
+}
+.rv-row-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #ffefdf;
+  color: #bd390c;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rv-stamp {
+  margin-left: auto;
+  font-size: 0.81rem;
+  color: #436379;
+  white-space: nowrap;
+}
+.rv-wallet > .rv-note {
+  margin-top: 20px;
+}
+@media (min-width: 941px) and (max-width: 1100px) {
+  .head-inner nav {
+    gap: 15px;
+  }
+  .head-inner .utilities {
+    gap: 10px;
+  }
+  .rv-wallet-link {
+    font-size: 0.89rem;
+    padding: 0 11px;
+  }
+}
+@media (max-width: 760px) {
+  .rv-dialog.wide {
+    width: min(560px, 100vw);
+    max-width: 100vw;
+    max-height: 95dvh;
+  }
+  .rv-desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .rv-editor,
+  .rv-tools,
+  .rv-wallet {
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .rv-canvas {
+    padding: 22px 16px;
+    gap: 14px;
+  }
+  .rv-canvas .rv-art {
+    width: min(100%, 345px);
+  }
+  .rv-issue .rv-canvas .rv-art {
+    width: min(75%, 245px);
+  }
+  .rv-issue .rv-canvas p {
+    font-size: 0.76rem;
+  }
+  .rv-row button {
+    height: 38px;
+  }
+  .rv-cabin {
+    padding: 14px;
+  }
+  .rv-row {
+    gap: 5px;
+  }
+  .rv-tools .rv-plain {
+    min-height: 38px;
+  }
+  .rv-check form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .rv-check form button:last-child {
+    grid-column: 1/-1;
+  }
+  .rv-new {
+    padding: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .rv-new strong {
+    font-size: 1.67rem;
+  }
+  .rv-new .solid {
+    font-size: 0.91rem;
+  }
+  .rv-row-ticket {
+    padding: 12px;
+    gap: 9px;
+  }
+  .rv-row-icon {
+    display: none;
+  }
+  .rv-row-ticket > svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 570px) {
+  .head-inner .utilities {
+    gap: 7px;
+  }
+  .head-inner .saved-btn {
+    width: 34px;
+    min-height: 34px;
+  }
+  .rv-wallet-link {
+    font-size: 0.8rem;
+    gap: 5px;
+    padding-inline: 10px;
+    min-height: 35px;
+  }
+  .rv-wallet-link svg {
+    width: 16px;
+  }
+  .rv-dialog .modal-top {
+    padding: 12px 16px;
+  }
+  .rv-new > div:last-child {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .rv-lightlink {
+    margin: 0;
+  }
+  .rv-new strong {
+    font-size: 1.93rem;
+  }
+}
+@media (max-width: 425px) {
+  .rv-wallet-link span {
+    display: none;
+  }
+  .rv-wallet-link {
+    min-width: 35px;
+    padding: 0;
+  }
+  .rv-wallet-link svg {
+    width: 19px;
+  }
+  .head-inner .utilities {
+    gap: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .head-inner .utilities {
+    gap: 4px;
+  }
+  .rv-row {
+    gap: 3px;
+  }
+  .rv-cabin {
+    padding: 13px 8px;
+  }
+  .rv-new > div:last-child {
+    gap: 10px;
+  }
+  .rv-wallet {
+    padding: 14px;
+  }
+}
+@media print {
+  body:has(.rv-pass[open]) {
+    overflow: visible !important;
+    margin: 0;
+    background: white;
+  }
+  body:has(.rv-pass[open]) :is(header, main, .modal-top, .rv-tools, .toast) {
+    display: none !important;
+  }
+  .rv-pass[open]::backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+  dialog.rv-pass[open],
+  .rv-pass .modal-body,
+  .rv-pass .rv-desk,
+  .rv-pass .rv-canvas {
+    display: block;
+    position: static;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+    width: 100%;
+    padding: 0;
+    border: none;
+    margin: auto;
+    box-shadow: none;
+    background: white;
+    animation: none;
+  }
+  .rv-pass .rv-art {
+    margin: 10mm auto 0;
+    max-width: 150mm;
+    width: 100%;
+    filter: none;
+    print-color-adjust: exact;
+  }
+}
